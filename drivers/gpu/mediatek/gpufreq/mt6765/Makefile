@@ -22,3 +22,8 @@ ccflags-y += -I$(srctree)/drivers/clk/mediatek/
 
 obj-$(CONFIG_MTK_GPU_SUPPORT) += mtk_gpufreq_mt6765.o
 mtk_gpufreq_mt6765-y := mtk_gpufreq_core.o
+
+# Experimental GPU overclock: 920 MHz through POST_DIV2 instead of POST_DIV4.
+# Disabled by default; enable with "make ... MTK_GPU_OC=y" (see
+# mtk_gpufreq_core.h, GPU_OC_POST_DIV2_EXPERIMENTAL).
+ccflags-$(MTK_GPU_OC) += -DGPU_OC_POST_DIV2_EXPERIMENTAL=1
