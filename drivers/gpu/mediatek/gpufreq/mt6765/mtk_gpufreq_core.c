@@ -150,6 +150,9 @@ static struct g_opp_table_info g_opp_table_segment2[] = {
 GPUOP(SEG2_GPU_DVFS_FREQ0, SEG2_GPU_DVFS_VOLT0, SEG2_GPU_DVFS_VSRAM0, 0),
 GPUOP(SEG2_GPU_DVFS_FREQ1, SEG2_GPU_DVFS_VOLT1, SEG2_GPU_DVFS_VSRAM1, 1),
 GPUOP(SEG2_GPU_DVFS_FREQ2, SEG2_GPU_DVFS_VOLT2, SEG2_GPU_DVFS_VSRAM2, 2),
+#if GPU_OC_POST_DIV2_EXPERIMENTAL
+GPUOP(SEG2_GPU_DVFS_FREQ3, SEG2_GPU_DVFS_VOLT3, SEG2_GPU_DVFS_VSRAM3, 3),
+#endif
 };
 static struct g_opp_table_info g_opp_table_segment3[] = {
 GPUOP(SEG3_GPU_DVFS_FREQ0, SEG3_GPU_DVFS_VOLT0, SEG3_GPU_DVFS_VSRAM0, 0),
@@ -333,12 +336,25 @@ unsigned int mt_gpufreq_target(unsigned int idx)
 
 	/* target freq == current freq
 	 * && target volt == current volt, skip it
+	 * - also compare against the value actually programmed in GPUPLL_CON1,
+	 *   otherwise a request the PLL rejected (VCO out of range) is never
+	 *   retried and the driver keeps reporting a frequency it never reached.
 	 */
 	if (g_cur_opp_freq == target_freq && g_cur_opp_volt == target_volt) {
-		gpufreq_pr_debug("@%s: Freq: %d ---> %d (skipped)\n",
-			__func__, g_cur_opp_freq, target_freq);
-		mutex_unlock(&mt_gpufreq_lock);
-		return 0;
+		unsigned int real_freq = __mt_gpufreq_get_cur_freq();
+
+		/* __mt_gpufreq_get_cur_freq() truncates: allow 1 MHz */
+		if (real_freq + 1000 > target_freq &&
+				real_freq < target_freq + 1000) {
+			gpufreq_pr_debug("@%s: Freq: %d ---> %d (skipped)\n",
+				__func__, g_cur_opp_freq, target_freq);
+			mutex_unlock(&mt_gpufreq_lock);
+			return 0;
+		}
+
+		gpufreq_pr_debug(
+			"@%s: software %d KHz but PLL at %d KHz, resync\n",
+			__func__, target_freq, real_freq);
 	}
 
 	/* set to the target frequency and voltage */
@@ -1524,6 +1540,17 @@ static void __mt_gpufreq_clock_switch(unsigned int freq_new)
 	gpufreq_pr_debug("@%s: end, freq = %d, GPUPLL_CON1 = 0x%x\n",
 		__func__, freq_new, DRV_Reg32(GPUPLL_CON1));
 
+	/*
+	 * The PLL keeps the previous PCW when the requested VCO is out of
+	 * range (POST_DIV4 above ~2.8 GHz on MT6762G), and nothing else
+	 * notices. Report it instead of pretending the clock was applied.
+	 */
+	if ((DRV_Reg32(GPUPLL_CON1) & 0x7FFFFFFF) !=
+			((post_divider_power << POST_DIV_SHIFT) | dds))
+		pr_info_ratelimited(
+			GPUFERQ_TAG"[INFO]@%s: PLL rejected %d KHz, still running at %d KHz\n",
+			__func__, freq_new, __mt_gpufreq_get_cur_freq());
+
 }
 
 /*
@@ -1721,8 +1748,21 @@ __mt_gpufreq_get_post_divider_power(unsigned int freq, unsigned int efuse)
 	 */
 	enum g_post_divider_power_enum post_divider_power = POST_DIV4;
 
-	if (freq < 375000)
+#if GPU_OC_POST_DIV2_EXPERIMENTAL
+	/*
+	 * High OPPs: run the VCO at 2x the GPU clock instead of 4x.
+	 * 920 MHz -> 1840 MHz VCO, inside the 1.5-3.8 GHz PLL range.
+	 * Needed because POST_DIV4 stops locking at ~2.8 GHz VCO on
+	 * MT6762G, which caps the GPU at 680 MHz.
+	 */
+	if (freq >= POST_DIV_2_MIN_FREQ)
+		post_divider_power = POST_DIV2;
+	else if (freq < POST_DIV_4_MIN_FREQ)
 		post_divider_power = POST_DIV8;
+#else
+	if (freq < POST_DIV_4_MIN_FREQ)
+		post_divider_power = POST_DIV8;
+#endif
 
 	if (g_cur_post_divider_power != post_divider_power) {
 		g_parking = true;
