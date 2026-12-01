@@ -7,25 +7,6 @@
 #define _MT_GPUFREQ_CORE_H_
 
 /**************************************************
- * Experimental GPU overclock
- *
- * MFGPLL generates the GPU clock as VCO / POST_DIV. On MT6762/MT6765 the
- * DVFS driver only uses POST_DIV4, so the VCO runs at 4x the GPU clock.
- * Measurements on MT6762G (Redmi 9A) show that the PLL locks up to
- * 680 MHz (VCO 2720 MHz) but silently rejects anything above it: the
- * PCW register keeps the last valid value, so the GPU stays at 680 MHz
- * while the DVFS table thinks it is running at 920 MHz (VCO 3680 MHz).
- *
- * Enabling this option generates the high OPPs with POST_DIV2 instead,
- * so 920 MHz comes from a 1840 MHz VCO, well inside the PLL range.
- * MediaTek does not use POST_DIV2 in any shipping GPU table, hence the
- * experimental flag. Keep it disabled on public builds.
- **************************************************/
-#ifndef GPU_OC_POST_DIV2_EXPERIMENTAL
-#define GPU_OC_POST_DIV2_EXPERIMENTAL	0
-#endif
-
-/**************************************************
  * MT6762M segment_1 : GPU DVFS OPP table Setting
  **************************************************/
 #define SEG1_GPU_DVFS_FREQ0			(376000)/* KHz */
@@ -36,40 +17,18 @@
 
 /**************************************************
  * MT6762 segment_2 : GPU DVFS OPP table Setting
- *
- * 680 MHz is the highest value the PLL locks with POST_DIV4
- * (VCO 2720 MHz), so it is always kept as a step below the OC.
- * The 920 MHz OPP only exists when the POST_DIV2 experiment is
- * enabled, otherwise the PLL discards it and nothing happens.
  **************************************************/
-#if GPU_OC_POST_DIV2_EXPERIMENTAL
 #define SEG2_GPU_DVFS_FREQ0			(920000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ1			(680000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ2			(500000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ3			(400000)/* KHz */
-
-#define SEG2_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT1			(80000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT2			(57000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT3			(50200)		/* mV x 100 */
-
-#define SEG2_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VSRAM2			(67500)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VSRAM3			(67500)		/* mV x 100 */
-#else
-#define SEG2_GPU_DVFS_FREQ0			(680000)/* KHz */
 #define SEG2_GPU_DVFS_FREQ1			(500000)/* KHz */
 #define SEG2_GPU_DVFS_FREQ2			(400000)/* KHz */
 
-#define SEG2_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT1			(57000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT2			(50200)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT0			SEG3_GPU_DVFS_VOLT0
+#define SEG2_GPU_DVFS_VOLT1			SEG3_GPU_DVFS_VOLT1
+#define SEG2_GPU_DVFS_VOLT2			SEG3_GPU_DVFS_VOLT2
 
-#define SEG2_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VSRAM2			(67500)		/* mV x 100 */
-#endif
+#define SEG2_GPU_DVFS_VSRAM0			SEG3_GPU_DVFS_VSRAM0
+#define SEG2_GPU_DVFS_VSRAM1			SEG3_GPU_DVFS_VSRAM1
+#define SEG2_GPU_DVFS_VSRAM2			SEG3_GPU_DVFS_VSRAM2
 
 /**************************************************
  * MT6765 segment_3 : GPU DVFS OPP table Setting
