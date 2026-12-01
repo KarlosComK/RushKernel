@@ -150,6 +150,7 @@ static struct g_opp_table_info g_opp_table_segment2[] = {
 GPUOP(SEG2_GPU_DVFS_FREQ0, SEG2_GPU_DVFS_VOLT0, SEG2_GPU_DVFS_VSRAM0, 0),
 GPUOP(SEG2_GPU_DVFS_FREQ1, SEG2_GPU_DVFS_VOLT1, SEG2_GPU_DVFS_VSRAM1, 1),
 GPUOP(SEG2_GPU_DVFS_FREQ2, SEG2_GPU_DVFS_VOLT2, SEG2_GPU_DVFS_VSRAM2, 2),
+GPUOP(SEG2_GPU_DVFS_FREQ3, SEG2_GPU_DVFS_VOLT3, SEG2_GPU_DVFS_VSRAM3, 3),
 };
 static struct g_opp_table_info g_opp_table_segment3[] = {
 GPUOP(SEG3_GPU_DVFS_FREQ0, SEG3_GPU_DVFS_VOLT0, SEG3_GPU_DVFS_VSRAM0, 0),
@@ -1524,6 +1525,17 @@ static void __mt_gpufreq_clock_switch(unsigned int freq_new)
 	gpufreq_pr_debug("@%s: end, freq = %d, GPUPLL_CON1 = 0x%x\n",
 		__func__, freq_new, DRV_Reg32(GPUPLL_CON1));
 
+	/*
+	 * MFGPLL keeps the previous PCW when the requested VCO is out of
+	 * range, and nothing else notices. Report it instead of pretending
+	 * the clock was applied.
+	 */
+	if ((DRV_Reg32(GPUPLL_CON1) & 0x7FFFFFFF) !=
+			((post_divider_power << POST_DIV_SHIFT) | dds))
+		pr_info_ratelimited(
+			GPUFERQ_TAG"[INFO]@%s: PLL rejected %d KHz, still running at %d KHz\n",
+			__func__, freq_new, __mt_gpufreq_get_cur_freq());
+
 }
 
 /*
@@ -1721,7 +1733,14 @@ __mt_gpufreq_get_post_divider_power(unsigned int freq, unsigned int efuse)
 	 */
 	enum g_post_divider_power_enum post_divider_power = POST_DIV4;
 
-	if (freq < 375000)
+	/*
+	 * Use POST_DIV2 above 750 MHz so the VCO stays in the range the PLL
+	 * can lock: 920 MHz -> 1840 MHz VCO instead of 3680 MHz.
+	 * POST_DIV4 stops locking at ~680 MHz (2720 MHz VCO) on MT6762G.
+	 */
+	if (freq >= POST_DIV_2_MIN_FREQ)
+		post_divider_power = POST_DIV2;
+	else if (freq < 375000)
 		post_divider_power = POST_DIV8;
 
 	if (g_cur_post_divider_power != post_divider_power) {

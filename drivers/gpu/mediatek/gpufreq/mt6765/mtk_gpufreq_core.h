@@ -17,18 +17,27 @@
 
 /**************************************************
  * MT6762 segment_2 : GPU DVFS OPP table Setting
+ *
+ * 920 MHz only works with POST_DIV2 (see
+ * __mt_gpufreq_get_post_divider_power()). With POST_DIV4 the PLL needs a
+ * 3680 MHz VCO, which does not lock on MT6762G: the PCW register keeps
+ * the previous value and the GPU stays at 680 MHz while the table claims
+ * 920 MHz. With POST_DIV2 the same 920 MHz comes from a 1840 MHz VCO.
  **************************************************/
-#define SEG2_GPU_DVFS_FREQ0			(680000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ1			(500000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ2			(400000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ0			(920000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ1			(680000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ2			(500000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ3			(400000)/* KHz */
 
-#define SEG2_GPU_DVFS_VOLT0			SEG3_GPU_DVFS_VOLT0
-#define SEG2_GPU_DVFS_VOLT1			SEG3_GPU_DVFS_VOLT1
-#define SEG2_GPU_DVFS_VOLT2			SEG3_GPU_DVFS_VOLT2
+#define SEG2_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT1			(80000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT2			(57000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT3			(50200)		/* mV x 100 */
 
-#define SEG2_GPU_DVFS_VSRAM0			SEG3_GPU_DVFS_VSRAM0
-#define SEG2_GPU_DVFS_VSRAM1			SEG3_GPU_DVFS_VSRAM1
-#define SEG2_GPU_DVFS_VSRAM2			SEG3_GPU_DVFS_VSRAM2
+#define SEG2_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VSRAM2			(67500)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VSRAM3			(67500)		/* mV x 100 */
 
 /**************************************************
  * MT6765 segment_3 : GPU DVFS OPP table Setting
