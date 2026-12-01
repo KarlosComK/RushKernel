@@ -18,26 +18,27 @@
 /**************************************************
  * MT6762 segment_2 : GPU DVFS OPP table Setting
  *
- * 920 MHz only works with POST_DIV2 (see
- * __mt_gpufreq_get_post_divider_power()). With POST_DIV4 the PLL needs a
- * 3680 MHz VCO, which does not lock on MT6762G: the PCW register keeps
- * the previous value and the GPU stays at 680 MHz while the table claims
- * 920 MHz. With POST_DIV2 the same 920 MHz comes from a 1840 MHz VCO.
+ * 730 MHz is the top step of the MT6765T table (SEG4_GPU_DVFS_FREQ0),
+ * so the GPU IP supports it; this part reports MT6762 and is binned to
+ * 680 MHz (2720 MHz VCO). MT6765T also runs 730 MHz at 80000 mV, so the
+ * voltage is already right and the only open question is whether the
+ * MFGPLL of this bin latches the 2920 MHz VCO.
+ *
+ * If it does not, __mt_gpufreq_clock_switch() logs "PLL rejected" and
+ * g_pll_oc_rejected makes gpufreq fall back to the 680 MHz step for the
+ * rest of the boot, so a bad chip only loses the overclock.
  **************************************************/
-#define SEG2_GPU_DVFS_FREQ0			(920000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ0			(730000)/* KHz */
 #define SEG2_GPU_DVFS_FREQ1			(680000)/* KHz */
 #define SEG2_GPU_DVFS_FREQ2			(500000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ3			(400000)/* KHz */
 
 #define SEG2_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VOLT1			(80000)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VOLT2			(57000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT3			(50200)		/* mV x 100 */
 
 #define SEG2_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VSRAM2			(67500)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VSRAM3			(67500)		/* mV x 100 */
 
 /**************************************************
  * MT6765 segment_3 : GPU DVFS OPP table Setting
