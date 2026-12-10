@@ -18,23 +18,25 @@
 /**************************************************
  * MT6762 segment_2 : GPU DVFS OPP table Setting
  *
- * 730 MHz is the top step of the MT6765T table (SEG4_GPU_DVFS_FREQ0),
- * so the GPU IP supports it; this part reports MT6762 and is binned to
- * 680 MHz (2720 MHz VCO). MT6765T also runs 730 MHz at 80000 mV, so the
- * voltage is already right and the only open question is whether the
- * MFGPLL of this bin latches the 2920 MHz VCO.
+ * 680 MHz is the ceiling of this part. With the only output divider the
+ * MFGPLL implements here (POST_DIV4, see
+ * __mt_gpufreq_get_post_divider_power()) it needs a 2720 MHz VCO, and the
+ * PLL refuses to latch anything above that: 700/730/920 MHz leave the
+ * register at the previous value.
  *
- * If it does not, __mt_gpufreq_clock_switch() logs "PLL rejected" and
- * g_pll_oc_rejected makes gpufreq fall back to the 680 MHz step for the
- * rest of the boot, so a bad chip only loses the overclock.
+ * POST_DIV2 would give 920 MHz from a 1840 MHz VCO, but MT6765 does not
+ * implement divider 2 (measured: 230 MHz with POST_DIV8 works, 920 MHz
+ * with POST_DIV2 falls back to 460 = 1840/4). MT6765T (segment 4) runs
+ * 730 MHz at the same 80000 mV and 87500 mV vsram, so what separates the
+ * two is the die binning, not software.
  **************************************************/
-#define SEG2_GPU_DVFS_FREQ0			(730000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ1			(680000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ2			(500000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ0			(680000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ1			(500000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ2			(400000)/* KHz */
 
 #define SEG2_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT1			(80000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT2			(57000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT1			(57000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT2			(50200)		/* mV x 100 */
 
 #define SEG2_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
@@ -60,7 +62,7 @@
  **************************************************/
 #define SEG4_GPU_DVFS_FREQ0			(730000)	/* KHz */
 #define SEG4_GPU_DVFS_FREQ1			(500000)	/* KHz */
-#define SEG4_GPU_DVFS_FREQ2			(400000)    /* KHz */
+#define SEG4_GPU_DVFS_FREQ2			(400000)	/* KHz */
 
 #define SEG4_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
 #define SEG4_GPU_DVFS_VOLT1			(70000)		/* mV x 100 */

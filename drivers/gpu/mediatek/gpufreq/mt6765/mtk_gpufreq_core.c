@@ -182,7 +182,6 @@ static struct platform_driver g_gpufreq_pdrv = {
 };
 
 static bool g_parking;
-static bool g_pll_oc_rejected;
 static bool g_DVFS_is_paused_by_ptpod;
 static bool g_volt_enable_state;
 static bool g_keep_opp_freq_state;
@@ -275,12 +274,6 @@ unsigned int mt_gpufreq_target(unsigned int idx)
 		mutex_unlock(&mt_gpufreq_lock);
 		return -1;
 	}
-
-	/* The top OPP is an overclock: if the PLL refused it, stick to the
-	 * highest stock step instead of handing it out again.
-	 */
-	if (g_pll_oc_rejected && idx == 0 && g_opp_idx_num > 1)
-		idx = 1;
 
 	/* look up for the target OPP table */
 	target_freq = g_opp_table[idx].gpufreq_khz;
@@ -1041,7 +1034,6 @@ static int mt_gpufreq_var_dump_proc_show(struct seq_file *m, void *v)
 	seq_printf(m, "g_DVFS_off_by_ptpod_idx = %d\n",
 		g_DVFS_off_by_ptpod_idx);
 	seq_printf(m, "g_max_limited_idx = %d\n", g_max_limited_idx);
-	seq_printf(m, "g_pll_oc_rejected = %d\n", g_pll_oc_rejected);
 	seq_printf(m, "g_opp_springboard_idx = %d\n", g_opp_springboard_idx);
 	seq_printf(m, "gpu_loading = %d\n", gpu_loading);
 
@@ -1532,22 +1524,6 @@ static void __mt_gpufreq_clock_switch(unsigned int freq_new)
 	gpufreq_pr_debug("@%s: end, freq = %d, GPUPLL_CON1 = 0x%x\n",
 		__func__, freq_new, DRV_Reg32(GPUPLL_CON1));
 
-	/*
-	 * MFGPLL keeps the previous PCW when the requested VCO is out of
-	 * range, and nothing else notices. Report it instead of pretending
-	 * the clock was applied.
-	 */
-	if ((DRV_Reg32(GPUPLL_CON1) & 0x7FFFFFFF) !=
-			((post_divider_power << POST_DIV_SHIFT) | dds)) {
-		pr_info_ratelimited(
-			GPUFERQ_TAG"[INFO]@%s: PLL rejected %d KHz, still running at %d KHz\n",
-			__func__, freq_new, __mt_gpufreq_get_cur_freq());
-
-		/* Give up on the overclock step, keep the stock one */
-		if (g_opp_idx_num > 1 &&
-			freq_new == g_opp_table[0].gpufreq_khz)
-			g_pll_oc_rejected = true;
-	}
 }
 
 /*
@@ -2162,19 +2138,6 @@ static void __mt_gpufreq_set_initial(void)
 			cur_volt, g_opp_table[g_cur_opp_cond_idx].gpufreq_volt,
 			cur_vsram_volt,
 			g_opp_table[g_cur_opp_cond_idx].gpufreq_vsram);
-
-	/* The top OPP is an overclock. If the PLL refused it, boot at the
-	 * highest stock step instead of leaving the GPU at the boot clock.
-	 */
-	if (g_pll_oc_rejected && g_opp_idx_num > 1) {
-		g_cur_opp_cond_idx = 1;
-		__mt_gpufreq_set(g_opp_table[0].gpufreq_khz,
-				g_opp_table[1].gpufreq_khz,
-				g_opp_table[0].gpufreq_volt,
-				g_opp_table[1].gpufreq_volt,
-				g_opp_table[0].gpufreq_vsram,
-				g_opp_table[1].gpufreq_vsram);
-	}
 
 	g_cur_opp_freq = g_opp_table[g_cur_opp_cond_idx].gpufreq_khz;
 	g_cur_opp_volt = g_opp_table[g_cur_opp_cond_idx].gpufreq_volt;
