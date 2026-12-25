@@ -44,6 +44,11 @@
 #include "mt_fhreg.h"
 #endif
 
+#if IS_ENABLED(CONFIG_COMMON_CLK_MTK_FREQ_HOPPING)
+#include <dt-bindings/clock/mt6765-clk.h>
+#include "clk-mtk.h"
+#endif
+
 #if IS_ENABLED(CONFIG_MTK_PBM)
 #include "mt-plat/mtk_pbm.h"
 #endif
@@ -1481,6 +1486,11 @@ static void __mt_gpufreq_clock_switch(unsigned int freq_new)
 	unsigned int cur_volt;
 	unsigned int cur_freq;
 	unsigned int dds;
+#if IS_ENABLED(CONFIG_COMMON_CLK_MTK_FREQ_HOPPING)
+	unsigned int i;
+	unsigned int target_con1;
+	bool hopped = false;
+#endif
 
 	cur_volt = __mt_gpufreq_get_cur_volt();
 	cur_freq = __mt_gpufreq_get_cur_freq();
@@ -1501,6 +1511,34 @@ static void __mt_gpufreq_clock_switch(unsigned int freq_new)
 
 	gpufreq_pr_debug("@%s: begin, freq = %d, GPUPLL_CON1 = 0x%x\n",
 		__func__, freq_new, DRV_Reg32(GPUPLL_CON1));
+
+#if IS_ENABLED(CONFIG_COMMON_CLK_MTK_FREQ_HOPPING)
+	/* Prefer the SSPM/FHCTL closed-loop hop over parking + raw CON1
+	 * write when the post-divider does not need to change. The SSPM HAL
+	 * does not report a failed hop, so wait for CON1 to show the target
+	 * PCW and fall through to the parked path if it never does.
+	 */
+	if (!g_parking && mtk_fh_set_rate) {
+		target_con1 = (post_divider_power << POST_DIV_SHIFT) | dds;
+		if (mtk_fh_set_rate(CLK_APMIXED_MFGPLL, dds,
+					post_divider_power)) {
+			for (i = 0; i < 200; i++) {
+				if ((DRV_Reg32(GPUPLL_CON1) &
+					0x7FFFFFFF) == target_con1) {
+					hopped = true;
+					break;
+				}
+				udelay(100);
+			}
+		}
+		if (hopped) {
+			gpufreq_pr_debug(
+				"@%s: fhctl hop, freq = %d, dds = 0x%x\n",
+				__func__, freq_new, dds);
+			return;
+		}
+	}
+#endif
 
 #ifndef FHCTL_READY
 	/* Force parking if FHCTL not ready */
