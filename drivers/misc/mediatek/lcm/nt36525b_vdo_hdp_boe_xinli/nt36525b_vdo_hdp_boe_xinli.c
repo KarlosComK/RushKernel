@@ -314,6 +314,10 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.lcm_esd_check_table[0].para_list[0] = 0x9C;
  	params->min_refresh_rate = 66;
  	params->max_refresh_rate = 66;
+#ifdef CONFIG_MTK_HIGH_FRAME_RATE
+ 	params->dsi.dfps_default_fps = 6600;
+ 	params->dsi.dfps_def_vact_tim_fps = 6600;
+#endif
 
 }
 
