@@ -293,8 +293,8 @@ static void lcm_get_params(struct LCM_PARAMS *params)
 	params->dsi.vertical_active_line = FRAME_HEIGHT;
 
 	params->dsi.horizontal_sync_active = 4;
-	params->dsi.horizontal_backporch = 85;
-	params->dsi.horizontal_frontporch = 85;
+	params->dsi.horizontal_backporch = 70;
+	params->dsi.horizontal_frontporch = 70;
 	params->dsi.horizontal_active_pixel = FRAME_WIDTH;
 	params->dsi.ssc_disable = 1;
 #ifndef CONFIG_FPGA_EARLY_PORTING
