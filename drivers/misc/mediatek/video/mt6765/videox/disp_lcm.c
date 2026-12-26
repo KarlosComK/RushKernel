@@ -1289,6 +1289,32 @@ static int display_feature_create_sysfs(void)
 }
 //2020.03.19 longcheer zhaoxiangxiang add for hbm end
 
+/* Fallback 66 Hz OC for panels that do not declare a refresh rate.
+ * nt36525b_vdo_hdp_boe_xinli declares 70 Hz in its own lcm_get_params().
+ * Revert this hunk to restore the vendor 60 Hz timing on those panels.
+ */
+#define DSI_OC_PERCENT 110
+#define DSI_OC_FPS 66
+static void _disp_lcm_dsi_oc(struct LCM_PARAMS *p)
+{
+	if (!p || p->type != LCM_TYPE_DSI || p->max_refresh_rate >= 60)
+		return;
+
+	if (p->dsi.PLL_CLOCK)
+		p->dsi.PLL_CLOCK = p->dsi.PLL_CLOCK * DSI_OC_PERCENT / 100;
+	if (p->dsi.data_rate)
+		p->dsi.data_rate = p->dsi.data_rate * DSI_OC_PERCENT / 100;
+	p->min_refresh_rate = DSI_OC_FPS;
+	p->max_refresh_rate = DSI_OC_FPS;
+#ifdef CONFIG_MTK_HIGH_FRAME_RATE
+	p->dsi.dfps_default_fps = DSI_OC_FPS * 100;
+	p->dsi.dfps_def_vact_tim_fps = DSI_OC_FPS * 100;
+#endif
+
+	DISPCHECK("[LCM] DSI OC %d Hz (%d%%): PLL_CLOCK=%d, data_rate=%d\n",
+		DSI_OC_FPS, DSI_OC_PERCENT, p->dsi.PLL_CLOCK, p->dsi.data_rate);
+}
+
 struct disp_lcm_handle *disp_lcm_probe(char *plcm_name,
 	enum LCM_INTERFACE_ID lcm_id, int is_lcm_inited)
 {
@@ -1413,6 +1439,7 @@ struct disp_lcm_handle *disp_lcm_probe(char *plcm_name,
 #endif
 
 	plcm->drv->get_params(plcm->params);
+	_disp_lcm_dsi_oc(plcm->params);
 	plcm->lcm_if_id = plcm->params->lcm_if;
 	//2020.03.19 longcheer zhaoxiangxiang add for hbm start
 	esd_backlight_level = 0;
