@@ -1281,7 +1281,7 @@ int _ioctl_set_vsync(unsigned long arg)
 	int ret = 0;
 	unsigned int fps = (unsigned int)arg;
 
-	if ((fps < 30) || (fps > 120)) {
+	if ((fps < 50) || (fps > 60)) {
 		DISPERR("%s fps setting is out of range, fps=%d\n",
 			__func__, fps);
 		return  -EFAULT;
