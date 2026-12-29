@@ -18,27 +18,19 @@
 /**************************************************
  * MT6762 segment_2 : GPU DVFS OPP table Setting
  *
- * 680 MHz is the ceiling of this part. With the only output divider the
- * MFGPLL implements here (POST_DIV4, see
- * __mt_gpufreq_get_post_divider_power()) it needs a 2720 MHz VCO, and the
- * PLL refuses to latch anything above that: 700/730/920 MHz leave the
- * register at the previous value.
- *
- * POST_DIV2 would give 920 MHz from a 1840 MHz VCO, but MT6765 does not
- * implement divider 2 (measured: 230 MHz with POST_DIV8 works, 920 MHz
- * with POST_DIV2 falls back to 460 = 1840/4). MT6765T (segment 4) runs
- * 730 MHz at the same 80000 mV and 87500 mV vsram, so what separates the
- * two is the die binning, not software.
+ * Experimental 730 MHz top step to test the full DVFS/QoS path
+ * (VCORE_OPP_0 at 80000 mV, same voltage/VSRAM as MT6765T segment 4).
+ * Revert this hunk to restore the proven 680/500/400 vendor table.
  **************************************************/
-#define SEG2_GPU_DVFS_FREQ0			(680000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ1			(500000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ2			(400000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ0			(730000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ1			(680000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ2			(500000)/* KHz */
 
 #define SEG2_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT1			(57000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT2			(50200)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT1			(80000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT2			(57000)		/* mV x 100 */
 
-#define SEG2_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VSRAM0			(87500)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VSRAM2			(67500)		/* mV x 100 */
 
