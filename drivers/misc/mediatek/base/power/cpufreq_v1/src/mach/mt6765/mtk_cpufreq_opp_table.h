@@ -1612,9 +1612,7 @@ static struct mt_cpu_freq_method opp_tbl_method_L_C62[] = {
 
 static struct mt_cpu_freq_method opp_tbl_method_LL_C62[] = {
 	/* POS,	CLK */
-	/* 1.9 GHz at POS_DIV1 => 1900 MHz VCO (POS_DIV2 would be 3800 MHz,
-	 * the documented VCO ceiling of MT6765). */
-	FP(1,	1),
+	FP(2,	1),
 	FP(2,	1),
 	FP(2,	1),
 	FP(2,	1),
@@ -1675,9 +1673,7 @@ static struct mt_cpu_freq_method opp_tbl_method_L_C62LY[] = {
 
 static struct mt_cpu_freq_method opp_tbl_method_LL_C62LY[] = {
 	/* POS,	CLK */
-	/* 1.9 GHz at POS_DIV1 => 1900 MHz VCO (POS_DIV2 would be 3800 MHz,
-	 * the documented VCO ceiling of MT6765). */
-	FP(1,	1),
+	FP(2,	1),
 	FP(2,	1),
 	FP(2,	1),
 	FP(2,	1),
