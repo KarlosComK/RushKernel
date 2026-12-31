@@ -30,7 +30,7 @@
  * 730 MHz at the same 80000 mV and 87500 mV vsram, so what separates the
  * two is the die binning, not software.
  **************************************************/
-#define SEG2_GPU_DVFS_FREQ0			(7300000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ0			(730000)/* KHz */
 #define SEG2_GPU_DVFS_FREQ1			(680000)/* KHz */
 #define SEG2_GPU_DVFS_FREQ2			(500000)/* KHz */
 
