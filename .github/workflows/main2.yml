@@ -3,7 +3,7 @@ name: Build CKernel with BakaSU
 on:
   push:
     branches:
-      - V8/V9
+      - V10/V11
   workflow_dispatch:
 
 env:
