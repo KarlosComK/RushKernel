@@ -30,13 +30,13 @@
  * 730 MHz at the same 80000 mV and 87500 mV vsram, so what separates the
  * two is the die binning, not software.
  **************************************************/
-#define SEG2_GPU_DVFS_FREQ0			(7300000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ1			(680000)/* KHz */
-#define SEG2_GPU_DVFS_FREQ2			(500000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ0			(680000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ1			(500000)/* KHz */
+#define SEG2_GPU_DVFS_FREQ2			(400000)/* KHz */
 
-#define SEG2_GPU_DVFS_VOLT0			(95000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT1			(80000)		/* mV x 100 */
-#define SEG2_GPU_DVFS_VOLT2			(57000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT1			(57000)		/* mV x 100 */
+#define SEG2_GPU_DVFS_VOLT2			(50200)		/* mV x 100 */
 
 #define SEG2_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
 #define SEG2_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
@@ -45,13 +45,13 @@
 /**************************************************
  * MT6765 segment_3 : GPU DVFS OPP table Setting
  **************************************************/
-#define SEG3_GPU_DVFS_FREQ0			(730000)	/* KHz */
-#define SEG3_GPU_DVFS_FREQ1			(680000)	/* KHz */
-#define SEG3_GPU_DVFS_FREQ2			(500000)	/* KHz */
+#define SEG3_GPU_DVFS_FREQ0			(680000)	/* KHz */
+#define SEG3_GPU_DVFS_FREQ1			(500000)	/* KHz */
+#define SEG3_GPU_DVFS_FREQ2			(400000)	/* KHz */
 
-#define SEG3_GPU_DVFS_VOLT0			(95000)		/* mV x 100 */
-#define SEG3_GPU_DVFS_VOLT1			(80000)		/* mV x 100 */
-#define SEG3_GPU_DVFS_VOLT2			(57000)		/* mV x 100 */
+#define SEG3_GPU_DVFS_VOLT0			(80000)		/* mV x 100 */
+#define SEG3_GPU_DVFS_VOLT1			(57000)		/* mV x 100 */
+#define SEG3_GPU_DVFS_VOLT2			(50200)		/* mV x 100 */
 
 #define SEG3_GPU_DVFS_VSRAM0			(67500)		/* mV x 100 */
 #define SEG3_GPU_DVFS_VSRAM1			(67500)		/* mV x 100 */
